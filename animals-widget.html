@@ -5,14 +5,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Animals Available for Adoption</title>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
-  <div id="output">
-    <div class="loading-container">
-      <span class="loading"></span>
+  <main>
+    <h1 class="visually-hidden">Animals available for adoption</h1>
+    <div id="output">
+      <div class="loading-container" role="status">
+        <span class="loading" aria-hidden="true"></span>
+        <span class="loading-text">Loading animals</span>
+      </div>
     </div>
-  </div>
+  </main>
   <script type="module" src="./main.js"></script>
 </body>
 

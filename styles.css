@@ -2,6 +2,17 @@
     --embed-max-width: 960px;
     --embed-max-height: 1048px;
     --embed-see-more-height: 52px;
+    --color-accent: #2A92A9;
+    --color-action: #EB8800;
+    --color-surface: #FFFFFF;
+    --color-band: #E5F4F7;
+    --color-border: #B1E1EC;
+    --color-label: #0D4F5C;
+    --color-text: #1A1A1A;
+    --color-muted: #3C4C50;
+    --color-placeholder: #6F6F6F;
+    --ss-placeholder-color: #6F6F6F;
+    --radius-control: 8px;
 }
 
 html.in-iframe {
@@ -16,7 +27,9 @@ html.in-iframe body {
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: "Open Sans", "Segoe UI", sans-serif;
+    color: var(--color-text);
+    background: var(--color-surface);
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -37,9 +50,16 @@ html.standalone body {
     flex-shrink: 0;
     width: 100%;
     max-width: var(--embed-max-width);
-    height: var(--embed-max-height);
+    height: auto;
+    min-height: var(--embed-max-height);
+    overflow: visible;
     background: #fff;
     box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+}
+
+html.standalone body.has-embed-see-more #detail-output {
+    max-height: none;
+    overflow: visible;
 }
 
 html.standalone .embed-see-more {
@@ -70,9 +90,9 @@ body.has-embed-see-more #detail-output {
     min-height: var(--embed-see-more-height);
     padding: 12px 16px;
     background: #fff;
-    border-top: 1px solid #ddd;
-    color: #333;
-    font-family: Roboto, Arial, sans-serif;
+    border-top: 1px solid #B1E1EC;
+    color: #154A56;
+    font-family: "Open Sans", "Segoe UI", sans-serif;
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -81,7 +101,7 @@ body.has-embed-see-more #detail-output {
 }
 
 .embed-see-more:hover {
-    background: #f5f5f5;
+    background: #CCE8F0;
 }
 
 .embed-see-more[hidden] {
@@ -90,14 +110,32 @@ body.has-embed-see-more #detail-output {
 
 fieldset {
     border: none;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 10px 0 0;
 }
 
 .filter {
-    padding: 10px 10px 0px 0;
-    min-width: 200px;
-    max-width: 200px;
+    position: relative;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+}
+
+.filter--name {
+    grid-column: span 2;
+}
+
+.filter label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
 }
 
 .animals-container {
@@ -107,9 +145,33 @@ fieldset {
     padding: 20px;
 }
 
+.animals-empty {
+    grid-column: 1 / -1;
+    margin: 12px 0;
+    color: var(--color-text);
+    font-size: 15px;
+    text-align: center;
+}
+
+.animals-error {
+    margin: 24px 16px;
+    color: var(--color-text);
+    font-size: 15px;
+    text-align: center;
+}
+
 .animal-card {
+    display: block;
     width: 100%;
     cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+}
+
+.animal-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: var(--radius-control);
 }
 
 .animal-card__image {
@@ -117,7 +179,7 @@ fieldset {
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: var(--radius-control);
     container-type: size;
 }
 
@@ -127,6 +189,17 @@ fieldset {
     object-fit: cover;
     display: block;
     transition: transform 0.2s;
+}
+
+.animal-card__photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #CCE8F0;
+    color: #154A56;
+    font-size: 14px;
 }
 
 .animal-card__image:hover .animal-card__photo {
@@ -173,9 +246,11 @@ fieldset {
     right: 16px;
 }
 
-.animal-card h3 {
+.animal-card h2 {
     margin: 8px 0 0 0;
-    font-size: 16px;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--color-text);
     text-align: center;
 }
 
@@ -189,16 +264,18 @@ fieldset {
 }
 
 .pagination button {
-    padding: 10px 20px;
-    border: 1px solid #ddd;
-    background: white;
-    border-radius: 4px;
+    padding: 8px 16px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-label);
+    border-radius: var(--radius-control);
     cursor: pointer;
     font-size: 14px;
+    font-family: inherit;
 }
 
 .pagination button:hover:not(:disabled) {
-    background: #f0f0f0;
+    background: var(--color-band);
 }
 
 .pagination button:disabled {
@@ -208,7 +285,7 @@ fieldset {
 
 .page-info {
     font-size: 14px;
-    color: #666;
+    color: var(--color-muted);
     text-align: center;
 }
 
@@ -220,7 +297,7 @@ fieldset {
         padding: 15px;
     }
 
-    .animal-card h3 {
+    .animal-card h2 {
         font-size: 15px;
     }
 }
@@ -228,16 +305,9 @@ fieldset {
 /* Small tablet / large phone (2 columns) */
 @media (max-width: 768px) {
     fieldset {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         padding: 8px 10px 0;
-        gap: 0;
-    }
-
-    .filter {
-        min-width: 0;
-        max-width: none;
-        flex: 1 1 calc(50% - 8px);
-        padding: 8px 8px 0 0;
-        box-sizing: border-box;
+        gap: 8px;
     }
 
     .animals-container {
@@ -246,7 +316,7 @@ fieldset {
         padding: 12px;
     }
 
-    .animal-card h3 {
+    .animal-card h2 {
         font-size: 14px;
     }
 
@@ -275,7 +345,7 @@ fieldset {
         margin: 0;
     }
 
-    .animal-card h3 {
+    .animal-card h2 {
         font-size: 13px;
     }
 
@@ -290,27 +360,28 @@ fieldset {
 
 .search-box {
     /* Match SlimSelect's default styling */
-    border: 1px solid #dcdee2;
-    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
     padding: 9px 40px 9px 12px;
     /* SlimSelect has more right padding for the arrow */
     font-size: 16px;
     line-height: 1.4;
     height: 38px;
     /* Explicit height to match SlimSelect */
-    background-color: #ffffff;
-    color: #8d8d8d;
+    background-color: var(--color-surface);
+    color: var(--color-text);
     font-family: inherit;
     box-sizing: border-box;
-    min-width: 200px;
-    max-width: 200px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
 
     /* Smooth transitions */
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* Must follow .search-box: media queries add no specificity, so the fixed
-   200px above would otherwise win and overflow the half-width filter cell. */
+   112px above would otherwise win and overflow the half-width filter cell. */
 @media (max-width: 768px) {
     .search-box {
         min-width: 0;
@@ -321,7 +392,8 @@ fieldset {
 
 .search-box:focus {
     outline: none;
-    box-shadow: 0 0 5px #5897fb;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 .search-box:hover:not(:focus):not(:disabled) {
@@ -341,14 +413,30 @@ fieldset {
     padding: 5px 7px 5px 7px;
     margin: auto 0px auto 0px;
     line-height: 1em;
-    color: #8d8d8d;
+    color: var(--color-placeholder);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.ss-main {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    font-family: inherit;
+    color: var(--color-text);
+}
+
+.ss-main:focus {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
 .ss-single {
-    color: #8d8d8d;
+    color: var(--color-muted);
+}
+
+.ss-main .ss-values .ss-placeholder,
+.ss-content .ss-search input::placeholder {
+    color: var(--color-placeholder);
 }
 
 .loading-container {
@@ -370,12 +458,24 @@ fieldset {
     transform: translateZ(0);
 }
 
+.loading-text,
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
 .animal-detail {
     max-width: 960px;
     margin: 0 auto;
     padding: 24px 20px 40px;
-    font-family: Roboto, Arial, sans-serif;
-    color: #333;
+    font-family: "Open Sans", "Segoe UI", sans-serif;
+    color: #333333;
 }
 
 .animal-detail__back {
@@ -384,10 +484,10 @@ fieldset {
     gap: 6px;
     margin-bottom: 20px;
     padding: 8px 12px 8px 8px;
-    border: 1px solid #ddd;
+    border: 1px solid #B1E1EC;
     border-radius: 4px;
     background: #fff;
-    color: #333;
+    color: #154A56;
     text-decoration: none;
     font-size: 12px;
     font-weight: 700;
@@ -403,8 +503,8 @@ fieldset {
 }
 
 .animal-detail__back:hover {
-    border-color: #bbb;
-    background: #f7f7f7;
+    border-color: #2A92A9;
+    background: #CCE8F0;
 }
 
 .animal-detail__gallery {
@@ -420,11 +520,19 @@ fieldset {
     /* Caps the square on wide columns so the description keeps its room. */
     max-height: 200px;
     overflow: hidden;
-    background: #f5f5f5;
+    background: #CCE8F0;
 }
 
 .animal-detail__photo-slot[data-gallery-index] {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
     cursor: zoom-in;
+    appearance: none;
+    background: #CCE8F0;
+    font: inherit;
+    color: inherit;
 }
 
 .animal-detail__photo {
@@ -441,13 +549,13 @@ fieldset {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #666;
+    color: #215C6D;
     font-size: 16px;
 }
 
 .animal-detail__thumbnails {
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 8px;
     flex-wrap: wrap;
     margin-top: 12px;
@@ -471,33 +579,53 @@ fieldset {
 }
 
 .animal-detail__thumbnail--active {
-    border-color: #666;
+    border-color: #2A92A9;
 }
 
 .animal-detail__header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 220px;
-    gap: 32px;
+    grid-template-columns: minmax(0, 150px) minmax(0, 150px) 200px minmax(220px, 1fr);
+    grid-template-areas:
+        "name name name actions"
+        "facts facts attributes actions";
+    gap: 18px 24px;
     align-items: start;
     margin-bottom: 28px;
 }
 
 .animal-detail__name {
-    margin: 0 0 18px 0;
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.2;
+    grid-area: name;
 }
 
 .animal-detail__facts {
-    display: flex;
-    flex-wrap: wrap;
+    grid-area: facts;
+}
+
+.animal-detail__attributes--preview {
+    grid-area: attributes;
+}
+
+.animal-detail__actions {
+    grid-area: actions;
+}
+
+.animal-detail__name {
+    margin: 0;
+    font-family: Lato, "Open Sans", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #154A56;
+}
+
+.animal-detail__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 24px;
     margin: 0;
 }
 
 .animal-detail__fact {
-    flex: 1 1 calc(50% - 12px);
     margin: 0;
     min-width: 0;
 }
@@ -506,25 +634,31 @@ fieldset {
     margin: 0 0 2px 0;
     font-size: 13px;
     font-weight: 700;
-    color: #333;
+    color: #154A56;
     text-transform: uppercase;
 }
 
 .animal-detail__fact dd {
     margin: 0;
     font-size: 15px;
-    color: #333;
+    color: #333333;
 }
 
 .animal-detail__actions {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    grid-area: actions;
+    width: 220px;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: 0;
 }
 
 .animal-detail__cta {
     display: block;
     padding: 14px 18px;
+    border: 1px solid transparent;
     border-radius: 4px;
     text-align: center;
     text-decoration: none;
@@ -534,37 +668,28 @@ fieldset {
     box-sizing: border-box;
 }
 
-/* The short labels take over at the mobile breakpoint, where the CTAs share
-   one row and the full wording would wrap. */
-.animal-detail__cta-short {
-    display: none;
+.animal-detail__cta--primary {
+    background: #EB8800;
+    border-color: #EB8800;
+    color: #1F1200;
 }
 
-.animal-detail__cta--adopt {
-    background: oklch(65% .027 264.364);
-    color: #000;
+.animal-detail__cta--primary:hover {
+    background: #854D00;
+    border-color: #854D00;
+    color: #fff;
 }
 
-.animal-detail__cta--adopt:hover {
-    background: oklch(58% .027 264.364);
+.animal-detail__cta--secondary {
+    background: #fff;
+    border-color: #2A92A9;
+    color: #154A56;
 }
 
-.animal-detail__cta--donate {
-    background: oklch(62.7% .194 149.214);
-    color: #000;
-}
-
-.animal-detail__cta--donate:hover {
-    background: oklch(58% .194 149.214);
-}
-
-.animal-detail__cta--sponsor {
-    background: oklch(70% .12 245);
-    color: #000;
-}
-
-.animal-detail__cta--sponsor:hover {
-    background: oklch(64% .12 245);
+.animal-detail__cta--secondary:hover {
+    background: #CCE8F0;
+    border-color: #154A56;
+    color: #154A56;
 }
 
 .animal-detail__social {
@@ -576,8 +701,79 @@ fieldset {
     margin-top: 4px;
 }
 
-.animal-detail__social .ssk {
+.animal-detail__social .ssk,
+.animal-detail__social .ssk-email,
+.animal-detail__social .ssk-facebook,
+.animal-detail__social .ssk-twitter,
+.animal-detail__social .ssk-pinterest,
+.animal-detail__social .ssk-link {
     margin: 0;
+    background-color: #2A92A9;
+    color: #fff;
+}
+
+.animal-detail__social .ssk:hover,
+.animal-detail__social .ssk:focus,
+.animal-detail__social .ssk-email:hover,
+.animal-detail__social .ssk-facebook:hover,
+.animal-detail__social .ssk-twitter:hover,
+.animal-detail__social .ssk-pinterest:hover,
+.animal-detail__social .ssk-link:hover {
+    background-color: #154A56;
+    color: #fff;
+}
+
+.animal-detail__social .ssk-twitter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.animal-detail__social .ssk-twitter:before {
+    content: none;
+}
+
+.animal-detail__share-x {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.animal-detail__share-copy-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.animal-detail__share-tooltip {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 3;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #154A56;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.animal-detail__share-tooltip::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    right: 12px;
+    border: 5px solid transparent;
+    border-bottom-color: #154A56;
+}
+
+.animal-detail__share-copy-wrap--copied .animal-detail__share-tooltip {
+    opacity: 1;
+    visibility: visible;
 }
 
 .animal-detail__share-copy--copied {
@@ -588,12 +784,17 @@ fieldset {
     margin-top: 28px;
 }
 
+.animal-detail__header .animal-detail__attributes--preview {
+    margin-top: 0;
+}
+
 .animal-detail__section-title {
     margin: 0 0 14px 0;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+    color: #154A56;
 }
 
 .animal-detail__attribute-list {
@@ -607,11 +808,13 @@ fieldset {
 
 .animal-detail__attribute-list li {
     position: relative;
-    padding: 7px 14px 7px 18px;
-    background: #e3e3e3;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #CCE8F0;
+    color: #154A56;
     font-size: 13px;
     line-height: 1.3;
-    clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+    white-space: nowrap;
 }
 
 .animal-detail__description {
@@ -620,7 +823,7 @@ fieldset {
 
 .animal-detail__description-body {
     line-height: 1.65;
-    color: #333;
+    color: #333333;
     font-size: 15px;
     white-space: pre-wrap;
 }
@@ -630,8 +833,10 @@ fieldset {
 }
 
 .animal-detail__error {
-    color: #666;
+    margin: 0;
+    color: #215C6D;
     font-size: 16px;
+    font-weight: 700;
 }
 
 @media (max-width: 768px) {
@@ -659,12 +864,17 @@ fieldset {
 
     .animal-detail__header {
         grid-template-columns: 1fr;
+        grid-template-areas:
+            "name"
+            "facts"
+            "attributes"
+            "actions";
         gap: 14px;
         margin-bottom: 18px;
     }
 
     .animal-detail__name {
-        margin-bottom: 12px;
+        margin-bottom: 0;
         font-size: 20px;
     }
 
@@ -680,32 +890,23 @@ fieldset {
         font-size: 13px;
     }
 
-    /* The actions stack below the facts here, so every pixel comes off the
-       description's room: one row of CTAs, one row of share links. */
     .animal-detail__actions {
         width: 100%;
-        flex-direction: row;
-        flex-wrap: wrap;
+        margin-left: 0;
+        flex-direction: column;
         gap: 8px;
     }
 
     .animal-detail__cta {
-        flex: 1 1 0;
+        width: 100%;
         padding: 10px 8px;
         font-size: 13px;
-    }
-
-    .animal-detail__cta-full {
-        display: none;
-    }
-
-    .animal-detail__cta-short {
-        display: inline;
     }
 
     .animal-detail__social {
         flex: 1 0 100%;
         margin-top: 0;
+        margin-bottom: 28px;
     }
 
     .animal-detail__social .ssk {
@@ -716,9 +917,17 @@ fieldset {
         font-size: 16px;
     }
 
-    /* Dogs can carry 18 attributes, so the chips wrap into many rows here. */
+    .animal-detail__share-x {
+        width: 14px;
+        height: 14px;
+    }
+
     .animal-detail__attributes {
         margin-top: 16px;
+    }
+
+    .animal-detail__attributes--preview {
+        margin-top: 0;
     }
 
     .animal-detail__section-title {
@@ -731,9 +940,8 @@ fieldset {
     }
 
     .animal-detail__attribute-list li {
-        padding: 5px 10px 5px 14px;
+        padding: 5px 10px;
         font-size: 11px;
-        clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
     }
 }
 

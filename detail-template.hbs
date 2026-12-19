@@ -19,15 +19,14 @@
           <ul class="splide__list">
             {{#each photos}}
             <li class="splide__slide">
-              <div
+              <button
+                type="button"
                 class="animal-detail__photo-slot"
                 data-gallery-index="{{index}}"
-                role="button"
-                tabindex="0"
                 aria-label="Enlarge photo {{displayIndex}}"
               >
-                <img class="animal-detail__photo" src="{{url}}" alt="{{../name}} photo {{displayIndex}}">
-              </div>
+                <img class="animal-detail__photo" src="{{url}}" alt="">
+              </button>
             </li>
             {{/each}}
           </ul>
@@ -59,36 +58,44 @@
   {{/if}}
 
   <div class="animal-detail__header">
-    <div class="animal-detail__info">
-      <h1 class="animal-detail__name">{{name}}</h1>
-      {{#if hasFacts}}
-      <dl class="animal-detail__facts">
-        {{#each facts}}
-        <div class="animal-detail__fact">
-          <dt>{{label}}</dt>
-          <dd>{{value}}</dd>
-        </div>
+    <h1 class="animal-detail__name">{{name}}</h1>
+    {{#if hasFacts}}
+    <dl class="animal-detail__facts">
+      {{#each facts}}
+      <div class="animal-detail__fact">
+        <dt>{{label}}</dt>
+        <dd>{{value}}</dd>
+      </div>
+      {{/each}}
+    </dl>
+    {{/if}}
+    {{#if hasPreviewAttributes}}
+    <div class="animal-detail__attributes animal-detail__attributes--preview">
+      <h2 class="animal-detail__section-title">Attributes</h2>
+      <ul class="animal-detail__attribute-list">
+        {{#each previewAttributes}}
+        <li>{{this}}</li>
         {{/each}}
-      </dl>
-      {{/if}}
+      </ul>
     </div>
+    {{/if}}
     {{#if hasActions}}
     <div class="animal-detail__actions">
       {{#if adoptionUrl}}
-      <a class="animal-detail__cta animal-detail__cta--adopt" href="{{adoptionUrl}}" target="_blank" rel="noopener noreferrer">
-        <span class="animal-detail__cta-full">Apply for Adoption</span>
-        <span class="animal-detail__cta-short">Apply</span>
+      <a class="animal-detail__cta animal-detail__cta--primary animal-detail__cta--adopt" href="{{adoptionUrl}}" target="_blank" rel="noopener noreferrer">
+        Apply for Adoption
+        <span class="visually-hidden">, opens in a new tab</span>
       </a>
       {{/if}}
       {{#if sponsorUrl}}
-      <a class="animal-detail__cta animal-detail__cta--sponsor" href="{{sponsorUrl}}" target="_blank" rel="noopener noreferrer">
-        <span class="animal-detail__cta-full">Sponsor {{firstName}}</span>
-        <span class="animal-detail__cta-short">Sponsor</span>
+      <a class="animal-detail__cta animal-detail__cta--secondary animal-detail__cta--sponsor" href="{{sponsorUrl}}" target="_blank" rel="noopener noreferrer">
+        Sponsor {{firstName}}
+        <span class="visually-hidden">, opens in a new tab</span>
       </a>
       {{/if}}
       {{#if donateUrl}}
-      <a class="animal-detail__cta animal-detail__cta--donate" href="{{donateUrl}}" target="_blank" rel="noopener noreferrer">
-        Donate
+      <a class="animal-detail__cta animal-detail__cta--secondary animal-detail__cta--donate" href="{{donateUrl}}" target="_blank" rel="noopener noreferrer">
+        Donate<span class="visually-hidden">, opens in a new tab</span>
       </a>
       {{/if}}
       <div
@@ -99,7 +106,11 @@
       >
         <a href="" class="ssk ssk-email" title="Share by email" aria-label="Share by email"></a>
         <a href="" class="ssk ssk-facebook" title="Share on Facebook" aria-label="Share on Facebook"></a>
-        <a href="" class="ssk ssk-twitter" title="Share on Twitter" aria-label="Share on Twitter"></a>
+        <a href="" class="ssk ssk-twitter" title="Share on X" aria-label="Share on X">
+          <svg class="animal-detail__share-x" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>
+          </svg>
+        </a>
         <a
           href=""
           class="ssk ssk-pinterest"
@@ -107,13 +118,16 @@
           aria-label="Share on Pinterest"
           {{#if coverPhotoUrl}}data-media="{{coverPhotoUrl}}"{{/if}}
         ></a>
-        <a
-          href="#"
-          class="ssk ssk-link animal-detail__share-copy"
-          title="Copy link"
-          aria-label="Copy link"
-          data-share-url="{{shareUrl}}"
-        ></a>
+        <span class="animal-detail__share-copy-wrap">
+          <a
+            href="#"
+            class="ssk ssk-link animal-detail__share-copy"
+            title="Copy link"
+            aria-label="Copy link"
+            data-share-url="{{shareUrl}}"
+          ></a>
+          <span class="animal-detail__share-tooltip" role="status" aria-live="polite"></span>
+        </span>
       </div>
     </div>
     {{/if}}
@@ -126,14 +140,4 @@
   </div>
   {{/if}}
 
-  {{#if hasAttributes}}
-  <div class="animal-detail__attributes">
-    <h2 class="animal-detail__section-title">Attributes</h2>
-    <ul class="animal-detail__attribute-list">
-      {{#each attributes}}
-      <li>{{this}}</li>
-      {{/each}}
-    </ul>
-  </div>
-  {{/if}}
 </div>

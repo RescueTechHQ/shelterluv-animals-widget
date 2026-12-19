@@ -3,7 +3,7 @@ import SlimSelect from 'slim-select';
 import 'slim-select/styles';
 import './styles.css';
 import listTemplateSource from './template.hbs?raw';
-import { normalizePhotos, getUniqueId, buildAnimalBadgeHtml, initEmbedMode } from './shared.js';
+import { normalizePhotos, getUniqueId, getAnimalBadgeLabels, buildAnimalBadgeHtml, initEmbedMode } from './shared.js';
 
 initEmbedMode();
 
@@ -49,6 +49,22 @@ const resolveDefaultSort = (value) => DEFAULT_SORT_ALIASES[value] || null;
 // body is a positioned ancestor (standalone mode centers it), so pin to viewport.
 const FILTER_SELECT_SETTINGS = { modal: 'off', contentPosition: 'fixed' };
 
+const setFilterDropdownOpen = (selectSelector, open) => {
+    const select = document.querySelector(selectSelector);
+    const main = select?.nextElementSibling;
+    const content = main?.dataset.id
+        ? document.querySelector(`.ss-content[data-id="${main.dataset.id}"]`)
+        : null;
+    if (!content) return;
+    content.inert = !open;
+    content.setAttribute('aria-hidden', open ? 'false' : 'true');
+};
+
+const filterSelectEvents = (selectSelector) => ({
+    beforeOpen: () => setFilterDropdownOpen(selectSelector, true),
+    afterClose: () => setFilterDropdownOpen(selectSelector, false),
+});
+
 const computeItemsPerPage = () => {
     const max = maxItemsPerPage();
     const total = allAnimals.length;
@@ -87,29 +103,41 @@ const getAnimals = async () => {
 
         new SlimSelect({
             select: '#sex',
-            settings: { ...FILTER_SELECT_SETTINGS }
+            settings: { ...FILTER_SELECT_SETTINGS, placeholderText: 'Sex', ariaLabel: 'Sex' },
+            events: filterSelectEvents('#sex'),
         });
+        setFilterDropdownOpen('#sex', false);
         new SlimSelect({
             select: '#age',
-            settings: { ...FILTER_SELECT_SETTINGS }
+            settings: { ...FILTER_SELECT_SETTINGS, placeholderText: 'Age', ariaLabel: 'Age' },
+            events: filterSelectEvents('#age'),
         });
+        setFilterDropdownOpen('#age', false);
         new SlimSelect({
             select: '#attributes',
             settings: {
                 ...FILTER_SELECT_SETTINGS,
+                placeholderText: 'Attributes',
+                ariaLabel: 'Attributes',
                 allowDeselect: true,
                 closeOnSelect: false
-            }
+            },
+            events: filterSelectEvents('#attributes'),
         });
+        setFilterDropdownOpen('#attributes', false);
         new SlimSelect({
             select: '#breed',
-            settings: { ...FILTER_SELECT_SETTINGS }
+            settings: { ...FILTER_SELECT_SETTINGS, placeholderText: 'Breed', ariaLabel: 'Breed' },
+            events: filterSelectEvents('#breed'),
         });
+        setFilterDropdownOpen('#breed', false);
         if (sizeOptions.length > 0) {
             new SlimSelect({
                 select: '#size',
-                settings: { ...FILTER_SELECT_SETTINGS }
+                settings: { ...FILTER_SELECT_SETTINGS, placeholderText: 'Size', ariaLabel: 'Size' },
+                events: filterSelectEvents('#size'),
             });
+            setFilterDropdownOpen('#size', false);
         }
 
         if (defaultSort) {
@@ -118,8 +146,11 @@ const getAnimals = async () => {
 
         new SlimSelect({
             select: '#sort',
-            settings: { ...FILTER_SELECT_SETTINGS }
-        })
+            settings: { ...FILTER_SELECT_SETTINGS, placeholderText: 'Sort', ariaLabel: 'Sort' },
+            events: filterSelectEvents('#sort'),
+        });
+        setFilterDropdownOpen('#sort', false);
+        syncFilterAccessibleNames();
 
         if (defaultSort) {
             filterAnimals();
@@ -130,9 +161,39 @@ const getAnimals = async () => {
 
     } catch (error) {
         console.error('Error:', error);
-        document.getElementById('output').innerHTML = '<p>Error loading animals</p>';
+        document.getElementById('output').innerHTML = '<p class="animals-error" role="alert">Error loading animals</p>';
     }
 }
+
+const escapeHtml = (value) => String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
+const animalDetailHref = (animal) => {
+    if (!isCustomDetailEnabled()) {
+        return animal.public_url || '';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams({
+        GID: urlParams.get('GID') || '',
+        animalType: urlParams.get('animalType') || '',
+        nid: String(animal.nid),
+        customDetail: 'true',
+    });
+    const uniqueId = getUniqueId(animal);
+    if (uniqueId) {
+        params.set('uniqueId', uniqueId);
+    }
+    const defaultSort = urlParams.get('defaultSort');
+    if (defaultSort) {
+        params.set('defaultSort', defaultSort);
+    }
+    return `./animal-detail.html?${params.toString()}`;
+};
 
 const displayAnimals = () => {
     itemsPerPage = computeItemsPerPage();
@@ -140,6 +201,12 @@ const displayAnimals = () => {
     const start = currentPage * itemsPerPage;
     const end = start + itemsPerPage;
     let pageAnimals = allAnimals.slice(start, end);
+    const opensNewTab = !isCustomDetailEnabled();
+
+    if (pageAnimals.length === 0) {
+        container.innerHTML = '<p class="animals-empty">No animals found.</p>';
+        return;
+    }
 
     container.innerHTML = pageAnimals.map(animal => {
         // Normalize photos to array
@@ -149,17 +216,26 @@ const displayAnimals = () => {
         const coverPhoto = photosArray.find(p => p.isCover) || photosArray[0];
         const imageUrl = coverPhoto ? coverPhoto.url : '';
         const badgeHtml = buildAnimalBadgeHtml(animal.attributes);
+        const badgeLabels = getAnimalBadgeLabels(animal.attributes);
+        const name = escapeHtml(animal.name);
+        const label = escapeHtml([animal.name, ...badgeLabels].filter(Boolean).join(', '));
+        const href = escapeHtml(animalDetailHref(animal));
+        const newTabAttrs = opensNewTab ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const newTabNote = opensNewTab
+            ? '<span class="visually-hidden">, opens in a new tab</span>'
+            : '';
 
         return `
-          <div class="animal-card" onclick="openAnimalDetail('${animal.public_url}', ${animal.nid})">
-            ${imageUrl ? `
-              <div class="animal-card__image">
-                <img class="animal-card__photo" src="${imageUrl}" alt="${animal.name}">
-                ${badgeHtml}
-              </div>
-            ` : ''}
-            <h3>${animal.name}</h3>
-          </div>
+          <a class="animal-card" href="${href}" data-nid="${escapeHtml(animal.nid)}" aria-label="${label}"${newTabAttrs}>
+            <div class="animal-card__image">
+              ${imageUrl
+                ? `<img class="animal-card__photo" src="${escapeHtml(imageUrl)}" alt="">`
+                : `<div class="animal-card__photo-placeholder" aria-hidden="true">Coming soon!</div>`}
+              ${badgeHtml}
+            </div>
+            <h2>${name}</h2>
+            ${newTabNote}
+          </a>
         `;
     }).join('');
 }
@@ -168,32 +244,13 @@ const isCustomDetailEnabled = () => (
     new URLSearchParams(window.location.search).get('customDetail') === 'true'
 );
 
-const openAnimalDetail = (publicUrl, nid) => {
-    if (!isCustomDetailEnabled()) {
-        window.open(publicUrl, '_blank');
-        return;
-    }
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const GID = urlParams.get('GID');
-    const animalType = urlParams.get('animalType');
-    const animal = allAnimals.find((entry) => entry.nid === nid);
-
+const rememberAnimal = (nid) => {
+    const animal = allAnimals.find((entry) => String(entry.nid) === String(nid))
+        || animalData.find((entry) => String(entry.nid) === String(nid));
     if (animal) {
         sessionStorage.setItem(`animal-${nid}`, JSON.stringify(animal));
     }
-
-    const params = new URLSearchParams({ GID, animalType, nid, customDetail: 'true' });
-    const uniqueId = animal ? getUniqueId(animal) : '';
-    if (uniqueId) {
-        params.set('uniqueId', uniqueId);
-    }
-    const defaultSort = urlParams.get('defaultSort');
-    if (defaultSort) {
-        params.set('defaultSort', defaultSort);
-    }
-    window.location.href = `./animal-detail.html?${params.toString()}`;
-}
+};
 
 const updatePagination = () => {
     const prevBtn = document.getElementById('prevBtn');
@@ -211,7 +268,15 @@ const updatePagination = () => {
     nextBtn.disabled = currentPage >= totalPages - 1;
 
     // Update page info
-    pageInfo.textContent = `Showing ${start}-${end} of ${allAnimals.length} animals (Page ${currentPage + 1} of ${totalPages})`;
+    pageInfo.textContent = allAnimals.length === 0
+        ? 'No animals found'
+        : `Showing ${start}-${end} of ${allAnimals.length} animals (Page ${currentPage + 1} of ${totalPages})`;
+
+    if (!pageInfo.hasAttribute('aria-live')) {
+        pageInfo.setAttribute('role', 'status');
+        pageInfo.setAttribute('aria-live', 'polite');
+        pageInfo.setAttribute('aria-atomic', 'true');
+    }
 }
 
 const nextPage = () => {
@@ -275,7 +340,31 @@ window.addEventListener('resize', () => {
     }, 150);
 });
 
+const FILTER_LABELS = {
+    sex: 'Sex',
+    age: 'Age',
+    attributes: 'Attributes',
+    breed: 'Breed',
+    size: 'Size Group',
+    sort: 'Sort',
+};
+
+const syncFilterAccessibleNames = () => {
+    for (const [id, base] of Object.entries(FILTER_LABELS)) {
+        const label = document.querySelector(`label[for="${id}"]`);
+        const select = document.getElementById(id);
+        if (!label || !select) continue;
+        const selected = Array.from(select.selectedOptions)
+            .map((option) => option.textContent.trim())
+            .filter((text) => text && !(id === 'sort' && !select.value));
+        label.textContent = selected.length ? `${base}, ${selected.join(', ')}` : base;
+    }
+};
+
 document.addEventListener('change', (e) => {
+    if (e.target?.id && FILTER_LABELS[e.target.id]) {
+        syncFilterAccessibleNames();
+    }
     const selectedOptions = Array.from(e.target.selectedOptions).map(opt => opt.value);
     if (selectedOptions.length === 0) {
         resetAnimals();
@@ -392,9 +481,15 @@ const searchByName = (e) => {
     updatePagination();
 }
 
-// Inline handlers in template.hbs / card HTML need globals (ES modules are scoped).
+document.addEventListener('click', (event) => {
+    const card = event.target.closest?.('a.animal-card');
+    if (card?.dataset.nid) {
+        rememberAnimal(card.dataset.nid);
+    }
+});
+
+// Inline handlers in template.hbs need globals (ES modules are scoped).
 Object.assign(window, {
-    openAnimalDetail,
     prevPage,
     nextPage,
     searchByName,

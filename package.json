@@ -1,12 +1,37 @@
 {
-  "name": "animals-widget",
-  "version": "1.0.0",
+  "name": "@rescuetechhq/shelterluv-animals-widget",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Shelterluv animals widget",
+  "description": "Shelterluv animals widget: static embed assets + Worker API handler",
+  "exports": {
+    ".": "./handler.ts",
+    "./handler": "./handler.ts",
+    "./embed": "./embed-url.ts",
+    "./react": "./react.tsx",
+    "./element": "./element.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "handler.ts",
+    "embed-url.ts",
+    "react.tsx",
+    "element.ts",
+    "embed"
+  ],
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:embed": "vite build --config vite.embed.config.js && node scripts/copy-element-to-embed.mjs",
+    "prepack": "npm run build:embed",
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
     "start": "vite",
@@ -23,10 +48,10 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.54.4",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
     "vite": "^8.2.2",
     "wrangler": "^4.20.0"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "license": "MIT"
 }

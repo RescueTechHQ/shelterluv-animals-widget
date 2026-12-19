@@ -1,6 +1,8 @@
-const ADOPTION_FEE_REDUCED_BADGE = '/badges/adoption-fee-reduced.png';
-const NEEDS_FOSTER_BADGE = '/badges/needs-foster.png';
-const FOSPICE_BADGE = '/badges/fospice.png';
+const badgeUrl = (file) => `${import.meta.env.BASE_URL}badges/${file}`;
+const ADOPTION_FEE_REDUCED_BADGE = badgeUrl('adoption-fee-reduced.png');
+const NEEDS_FOSTER_BADGE = badgeUrl('needs-foster.png');
+const FOSPICE_BADGE = badgeUrl('fospice.png');
+
 
 export const normalizePhotos = (photos, coverPhoto = '') => {
   if (!photos) {
@@ -69,10 +71,6 @@ const EMBED_WIDTH_PX = 960;
 // narrow viewports so the content keeps fitting this box.
 const EMBED_HEIGHT_PX = 1048;
 export const MOBILE_BREAKPOINT_PX = 768;
-// Matches the padding on html.standalone in styles.css.
-const STANDALONE_PADDING_PX = 16;
-const MIN_STANDALONE_HEIGHT_PX = 480;
-
 export const isEmbedded = () => {
   try {
     return window.self !== window.top;
@@ -98,10 +96,10 @@ const syncEmbedDimensions = () => {
   const isMobile = window.innerWidth <= MOBILE_BREAKPOINT_PX;
   const targetHeight = getConfiguredEmbedHeight() ?? EMBED_HEIGHT_PX;
 
-  // Stay inside the viewport either way so nothing clips us: the iframe when
-  // embedded, or the padded grey backdrop when standalone.
+  // Local standalone preview keeps the full embed height so the whole widget
+  // is visible by scrolling. An iframe still stays inside its own viewport.
   const height = standalone
-    ? Math.max(MIN_STANDALONE_HEIGHT_PX, Math.min(window.innerHeight - STANDALONE_PADDING_PX * 2, targetHeight))
+    ? targetHeight
     : Math.min(window.innerHeight, targetHeight);
 
   const width = isMobile
@@ -149,6 +147,10 @@ export const setupSeeMore = ({ href, contentSelector = '#detail-output' } = {}) 
     link = document.createElement('a');
     link.className = 'embed-see-more';
     link.textContent = 'See more';
+    const newTabNote = document.createElement('span');
+    newTabNote.className = 'visually-hidden';
+    newTabNote.textContent = ', opens in a new tab';
+    link.appendChild(newTabNote);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     document.body.appendChild(link);
@@ -186,6 +188,20 @@ export const setupSeeMore = ({ href, contentSelector = '#detail-output' } = {}) 
   });
 
   return update;
+};
+
+export const getAnimalBadgeLabels = (attributes = []) => {
+  const {
+    showFosterBadge,
+    showFospiceBadge,
+    showAdoptionFeeBadge,
+  } = getAnimalBadges(attributes);
+
+  return [
+    showFosterBadge ? 'Needs foster' : '',
+    showFospiceBadge ? 'Available for fospice' : '',
+    showAdoptionFeeBadge ? 'Adoption fee reduced' : '',
+  ].filter(Boolean);
 };
 
 export const buildAnimalBadgeHtml = (attributes = []) => {

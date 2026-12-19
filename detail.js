@@ -136,19 +136,36 @@ const getAnimalFromSession = (nid) => {
     }
 };
 
-const DONATE_URL = 'https://www.zeffy.com/en-US/donation-form/donate-to-save-lives-21';
+const DONATE_URL = 'https://www.zeffy.com/en-US/donation-form/annual-year-end-fundraising';
 const SPONSOR_URL = 'https://www.zeffy.com/en-US/ticketing/adoption-sponsorship-fall-in-love';
 
 const getShareText = (animalName, shareUrl) => (
     `${animalName} is available for adoption: ${shareUrl}`
 );
 
+let shareFeedbackTimer = null;
+
 const showShareFeedback = (button, copiedLabel, defaultLabel) => {
+    const wrap = button.closest('.animal-detail__share-copy-wrap');
+    const tooltip = wrap?.querySelector('.animal-detail__share-tooltip');
+
     button.classList.add('animal-detail__share-copy--copied');
+    wrap?.classList.add('animal-detail__share-copy-wrap--copied');
     button.setAttribute('aria-label', copiedLabel);
-    window.setTimeout(() => {
+    button.setAttribute('title', copiedLabel);
+    if (tooltip) {
+        tooltip.textContent = copiedLabel;
+    }
+
+    window.clearTimeout(shareFeedbackTimer);
+    shareFeedbackTimer = window.setTimeout(() => {
         button.classList.remove('animal-detail__share-copy--copied');
+        wrap?.classList.remove('animal-detail__share-copy-wrap--copied');
         button.setAttribute('aria-label', defaultLabel);
+        button.setAttribute('title', defaultLabel);
+        if (tooltip) {
+            tooltip.textContent = '';
+        }
     }, 2000);
 };
 
@@ -258,7 +275,38 @@ const loadTemplates = async () => {
     detailErrorTemplate = Handlebars.compile(detailErrorTemplateSource);
 };
 
+const setShareHrefs = ({ shareUrl, shareText, shareTitle } = {}) => {
+    if (!shareUrl) {
+        return;
+    }
+
+    const encodedUrl = encodeURIComponent(shareUrl);
+    const title = shareTitle || '';
+    const text = shareText || '';
+    const tweetText = `${title}${text && title ? ' - ' : ''}${text}`;
+    const email = document.querySelector('.animal-detail__social .ssk-email');
+    const facebook = document.querySelector('.animal-detail__social .ssk-facebook');
+    const twitter = document.querySelector('.animal-detail__social .ssk-twitter');
+    const pinterest = document.querySelector('.animal-detail__social .ssk-pinterest');
+
+    if (email) {
+        email.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n${shareUrl}\n\n${text}\n`)}`;
+    }
+    if (facebook) {
+        facebook.href = `https://www.facebook.com/share.php?u=${encodedUrl}`;
+    }
+    if (twitter) {
+        twitter.href = `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodeURIComponent(tweetText)}`;
+    }
+    if (pinterest) {
+        const media = pinterest.dataset.media;
+        pinterest.href = `https://pinterest.com/pin/create/button/?url=${encodedUrl}&description=${encodeURIComponent(text)}${media ? `&media=${encodeURIComponent(media)}` : ''}`;
+    }
+};
+
 const initSocialShare = ({ shareUrl, shareText, shareTitle } = {}) => {
+    setShareHrefs({ shareUrl, shareText, shareTitle });
+
     if (SocialShareKit) {
         SocialShareKit.init({
             selector: '.animal-detail__social .ssk',
@@ -377,6 +425,14 @@ const initPhotoSwipe = (photos, animalName) => {
             lightbox.pswp?.close();
         },
     });
+    lightbox.on('afterInit', () => {
+        const dialog = lightbox.pswp?.element;
+        if (!dialog) {
+            return;
+        }
+        dialog.setAttribute('aria-modal', 'true');
+        dialog.setAttribute('aria-label', animalName ? `${animalName} photos` : 'Animal photos');
+    });
     lightbox.init();
 
     const ready = buildPhotoSwipeDataSource(photos, animalName).then((dataSource) => {
@@ -419,13 +475,6 @@ const bindLightboxTriggers = (photoSwipe) => {
             }
             openAtIndex();
         });
-
-        slot.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                openAtIndex();
-            }
-        });
     });
 };
 
@@ -458,8 +507,8 @@ const initGallery = (photos, animalName) => {
         i18n: {
             prev: 'Previous photo',
             next: 'Next photo',
-            first: 'Go to first photo',
-            last: 'Go to last photo',
+            first: 'Next photo',
+            last: 'Previous photo',
             slideX: 'Go to photo %s',
         },
     });
@@ -468,7 +517,7 @@ const initGallery = (photos, animalName) => {
         syncGalleryThumbnails(thumbnails, splide.index);
     };
 
-    splide.on('mounted move', updateThumbnails);
+    splide.on('mounted move moved updated resize', updateThumbnails);
     splide.on('mounted', () => {
         bindLightboxTriggers(photoSwipe);
     });
@@ -516,6 +565,8 @@ const buildDetailTemplateData = (animal, backUrl, nid) => {
         hasFacts: facts.length > 0,
         attributes,
         hasAttributes: attributes.length > 0,
+        previewAttributes: attributes.slice(0, 6),
+        hasPreviewAttributes: attributes.length > 0,
         description,
         adoptionUrl,
         donateUrl: DONATE_URL,
@@ -542,6 +593,7 @@ const renderAnimalDetail = (animal, backUrl, nid) => {
 };
 
 const renderError = (message, backUrl) => {
+    document.title = message;
     document.getElementById('detail-output').innerHTML = detailErrorTemplate({ message, backUrl });
 };
 
@@ -601,12 +653,23 @@ const loadAnimalDetail = async () => {
             animal.uniqueId = getUniqueId(animal);
         }
 
+        if (!animal.public_url) {
+            try {
+                const listAnimal = await fetchAnimalFromList(params);
+                animal.public_url = listAnimal.public_url || '';
+            } catch {
+                // See more stays hidden when the public animal URL cannot be found.
+            }
+        }
+
         renderAnimalDetail(animal, backUrl, params.nid);
     } catch (error) {
         console.error('Error loading animal detail:', error);
         if (detailErrorTemplate) {
             renderError(error.message || 'Error loading animal details', backUrl);
         } else {
+            const message = error.message || 'Error loading animal details';
+            document.title = message;
             document.getElementById('detail-output').innerHTML = `
               <div class="animal-detail animal-detail--error">
                 <a class="animal-detail__back" href="${backUrl}">
@@ -615,7 +678,7 @@ const loadAnimalDetail = async () => {
                   </svg>
                   <span>Back</span>
                 </a>
-                <p class="animal-detail__error">${error.message || 'Error loading animal details'}</p>
+                <h1 class="animal-detail__error">${message}</h1>
               </div>
             `;
         }

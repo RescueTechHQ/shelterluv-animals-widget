@@ -5,15 +5,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Animal Details</title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
-  <div id="detail-output">
-    <div class="loading-container">
-      <span class="loading"></span>
+  <main id="detail-output">
+    <div class="loading-container" role="status">
+      <span class="loading" aria-hidden="true"></span>
+      <span class="loading-text">Loading animal details</span>
     </div>
-  </div>
+  </main>
   <script type="module" src="./detail.js"></script>
 </body>
 
